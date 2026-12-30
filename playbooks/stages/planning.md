@@ -85,7 +85,10 @@ For standalone entry or resume, use Verification fallback.
    --plan <absolute-plan> --repo <absolute-workspace>` before Gate 3; resolve findings under the same format
    contract. Reconcile decision coverage/readiness under Ticket decomposition. Validate
    eligibility, mutation ownership/exclusions, dependencies, isolation/conflicts, seams,
-   capacity and durable waves. Present the authoritative workspace/base,
+   capacity and durable waves. Resolve the canonical ignored build cache for each mutating ticket's branch.
+   For deleted or renamed paths, use an existing post-change owner or test path for
+   affected validation and retain preservation evidence. See [Plan structure and fields](../../references/ticket-template.md#plan-structure-and-fields).
+   Present the authoritative workspace/base,
    permitted preparation/integration and task graph for approval. Resolve load-bearing omissions through design/specification;
    Independent slices need not wait for unrelated decisions.
    Present all tickets and wave membership/order. Interactive: `show-me` and

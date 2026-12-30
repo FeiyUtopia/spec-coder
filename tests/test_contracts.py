@@ -232,11 +232,13 @@ class PluginContractTests(unittest.TestCase):
                     template = target.read_text(encoding="utf-8")
                     heading = section(template, anchor).splitlines()[0]
                     _, _, body = template.partition(heading)
-                    _, _, example = body.partition("```markdown\n")
-                    example, closing, _ = example.partition("\n```")
+                    intro, opening, body = body.partition("```markdown\n")
+                    self.assertTrue(opening)
+                    self.assertNotRegex(intro, r"(?m)^#{1,2} ")
+                    example, closing, _ = body.partition("\n```")
                     self.assertTrue(closing)
-                    self.assertIn("## Wave W1", example)
-                    self.assertIn("| Mutation ownership |", example)
+                    for item in ("## Wave W1", "| Mutation ownership |", "| Build cache |"):
+                        self.assertIn(item, example)
 
     def assert_approval_reference_resolves(self, root: Path) -> None:
         for skill_name in (

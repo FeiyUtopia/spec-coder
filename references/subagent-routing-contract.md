@@ -364,7 +364,9 @@ Only after all candidate runs have returned, main may directly dispatch one
 read-only **blinded judge** from another available model family. The judge is a
 direct layer-2 sibling, never a child of a candidate, and receives anonymous
 outputs plus the private rubric without Parent/Candidate identity, workspace
-identity, model identity, or transcript provenance. Its brief states
+identity, model identity, or transcript provenance. For this role, omit the common brief's workspace and base fields and any other identifying context. Supply the
+read-only limits, applicable heartbeat block, anonymous outputs, private rubric,
+and judge-role instructions. Its brief states
 `delegation_allowed = false` and `must_not_spawn = true`; it cannot spawn,
 mutate, merge, promote, publish, or author the workflow verdict. Unavailable
 cross-family routing leaves the qualitative evidence inconclusive unless main

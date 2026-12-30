@@ -94,6 +94,13 @@ class DefaultSubagentDeliveryContractTests(unittest.TestCase):
                         self.assertIn("return final evidence", brief)
                         self.assertNotIn("Message destination/method:", brief)
 
+    def test_blinded_judge_brief_excludes_workspace_and_base(self) -> None:
+        routing = (ROOT / "references/subagent-routing-contract.md").read_text()
+        evaluation = routing.split("## Workflow Eval Execution", 1)[1].split("## Result Integration", 1)[0]
+        judge = evaluation.split("Only after all candidate runs", 1)[1]
+        self.assertIn("omit the common brief's workspace and base fields", judge)
+        self.assertIn("applicable heartbeat block", judge)
+
     def test_workflow_eval_preserves_review_modes_and_main_authority(self) -> None:
         for phrase in (
             "only when the approved selection",
