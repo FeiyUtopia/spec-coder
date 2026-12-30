@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from test_stage_loading import skill_text
+from test_stage_loading import required_links, skill_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,10 +12,15 @@ def read(relative):
 
 class ImplementSpecPlanningContractTests(unittest.TestCase):
     def test_plan_coder_hands_every_gate_three_plan_to_one_executor(self):
-        plan = read("skills/plan-coder/SKILL.md").lower()
-        self.assertIn("workflow-contract.md#native-implement-spec-executor", plan)
-        self.assertIn("workflow-contract.md#stage-runtime-envelope", plan)
-        self.assertIn("subagent-routing-contract.md#execution-waves", plan)
+        path = ROOT / "skills/plan-coder/SKILL.md"
+        plan = skill_text(path).lower()
+        ticket_owners = required_links(path, {"Ticket planning"})
+        self.assertIn("../../references/workflow-contract.md#native-implement-spec-executor",
+                      ticket_owners)
+        self.assertIn("../../references/workflow-contract.md#stage-runtime-envelope",
+                      ticket_owners)
+        self.assertIn("../../references/subagent-routing-contract.md#execution-waves",
+                      ticket_owners)
         self.assertIn("every", plan)
         self.assertIn("native implement-spec executor", plan)
         self.assertIn("singleton", plan)
