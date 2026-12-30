@@ -51,7 +51,7 @@ quietly return:
 | Surface | Measured current value | Regression ceiling |
 | --- | ---: | ---: |
 | Normal `spec-coder` context | 699 words | 1268 words |
-| All-trigger `spec-coder` context | 8484 words | 8489 words |
+| All-trigger `spec-coder` context | 8274 words | 8489 words |
 | Task Playbook files | 1093 words; 378 repeated words removed | 1093 words |
 | Implementation stage | 680 words; 202 words removed | 680 words |
 | Workflow plus implementation stage | 3028 words; 213 words removed | 3028 words |

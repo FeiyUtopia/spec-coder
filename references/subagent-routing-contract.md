@@ -31,7 +31,7 @@ dispatch is invalid.
 
 Routing resolves each mutating `Build cache:` to canonical absolute `<physical-repo>/.cache/<branch>/target`; read-only work requires `None`. Baseline, resume, main-local TDD, integration and delivery keep the authoritative workspace's approved reservation; each isolated worker keeps its own approved branch reservation. Commands configure it repository-natively or block with evidence, never `/tmp`. `/tmp` holds only disposable small files, never durable source, cache, artifacts, evidence or recovery state.
 
-Workers send a starting snapshot, another every 45-60 seconds while active,
+Ready workers send a starting snapshot, another every 45-60 seconds while active,
 and an immediate snapshot on phase change, before and after a long command, and
 on blocker, failure, or completion. A short attempt need only send its start
 and terminal snapshots. The Host adapter may provide the child-to-main
@@ -46,7 +46,9 @@ the primary path. If invocation fails, the worker records
 `heartbeat-emitter-unavailable` in progress evidence and only then uses the
 canonical manual `ProgressSnapshot {...}` envelope as the existing fallback.
 This emitter routing is observational only and does not change delegation,
-authority, or the schema owner.
+authority, or the schema owner. With unavailable capability, the brief
+includes only the capability status and the instruction to return final
+evidence in its heartbeat section.
 
 The main agent records only the latest valid snapshot in conversation. Invalid
 snapshots are rejected and cannot replace a prior valid observation. A Host
@@ -414,8 +416,12 @@ The upstream `code-review` skill is compatible only when it can preserve the sel
 
 ## Worker Brief Assembly
 
-Before every implementation, reviewer, or promotion dispatch, main must assemble
-the [worker brief template](./worker-brief-template.md#assembly), common content
-and selected role. Copy the resolved constraints into the outgoing brief; a
-link alone or assumed inherited context is insufficient. Record heartbeat
-capability before or at dispatch under [Worker Progress Heartbeat](#worker-progress-heartbeat).
+Before every direct-child dispatch, main must assemble the
+[worker brief template](./worker-brief-template.md#assembly). Record heartbeat
+capability before or at dispatch under
+[Worker Progress Heartbeat](#worker-progress-heartbeat). Send the common
+brief, exactly one capability section matching that status, and the
+applicable role additions. A promotion includes the original role and the
+promotion additions. Copy the resolved constraints into the outgoing brief;
+a link alone or assumed inherited context is insufficient. Keep main's
+snapshot validation, retention and wait observations in this contract.

@@ -8,11 +8,16 @@ sources are [Authority](./subagent-routing-contract.md#authority),
 [Worker Progress Heartbeat](./subagent-routing-contract.md#worker-progress-heartbeat),
 [Review Execution](./subagent-routing-contract.md#review-execution) and
 [Attempt Evidence and Promotion](./subagent-routing-contract.md#attempt-evidence-and-promotion).
-Read those sections, resolve every field below from current evidence, and send
-the common brief plus the selected role additions as actual text. For promotion,
-include both the original implementation/reviewer role and the promotion additions. A link to this
-file is not a brief. Never depend on inherited conversation. Missing task inputs,
-ownership or verification expectations must be resolved before dispatch.
+Read those sections and record the heartbeat capability before or at dispatch.
+Send the common brief, exactly one capability section, and the applicable role
+additions as actual text. Select [heartbeat-ready](#heartbeat-ready) when
+proactive messaging is available or
+[heartbeat-capability-unavailable](#heartbeat-capability-unavailable) when it is
+unavailable. For promotion, include both the original implementation/reviewer
+role and the promotion additions. Resolve every outgoing field from current
+evidence. A link to this file is not a brief. Never depend on inherited
+conversation. Resolve missing task inputs, ownership or verification
+expectations before dispatch.
 
 ## Common brief
 
@@ -48,35 +53,48 @@ completion. Preserve unrelated and sibling work. Main alone owns acceptance,
 attribution, Red/structural evidence, fresh integrated verification, staging,
 atomic commits, delivery conclusions and completion authority. Your result is
 provisional evidence, never approval. Do not infer Host sandbox enforcement.
+```
 
-Heartbeat capability: {heartbeat-ready | heartbeat-capability-unavailable},
-recorded by main before or at dispatch.
+## heartbeat-ready
+
+Copy this block when proactive messaging is available.
+
+```text
+Heartbeat capability: heartbeat-ready
 Heartbeat emitter: {absolute main-supplied path to scripts/progress-snapshot.py}
-When capability is ready, invoke the emitter with `python3` plus this absolute
-path and all seven required field flags as an argument vector. Forward its
-single stdout line immediately, with stdout unchanged. Do not make manual JSON the
-primary path. If invocation fails, record `heartbeat-emitter-unavailable` in
-progress evidence and only then use the canonical manual envelope below as the
-bounded fallback; this never changes delegation or authority.
-When ready, send ProgressSnapshot at start, every 45-60 seconds while active,
-on phase change, before and after a long command, and immediately on blocker,
-failure or completion. A short attempt sends start and terminal state.
-Send this exact single-line JSON envelope, with valid starting defaults:
+Message destination/method: {main handle and supported proactive messaging path}
+
+Invoke the emitter with `python3` plus this absolute path and the seven
+required field flags as an argument vector: `--ticket-or-axis`,
+`--worker-handle`, `--phase`, `--active-command`, `--progress-evidence`,
+`--verification-state`, and `--blocker`. Forward its single stdout line
+immediately, with stdout unchanged.
+
+Send ProgressSnapshot at start, every 45-60 seconds while active, on phase
+change, before and after a long command, and immediately on blocker, failure
+or completion. A short attempt sends start and terminal state.
+
+If invocation fails, record `heartbeat-emitter-unavailable` in progress
+evidence and only then use the canonical manual envelope below as the bounded
+fallback. Send the single line with current values and valid starting defaults:
 ProgressSnapshot {"ticket_or_axis":"<ticket ID or review axis>","worker_handle":"<this worker handle>","phase":"starting","active_command":"none","progress_evidence":"<replace every placeholder with current evidence>","verification_state":"not-started","blocker":"none","observed_at":"<actual send-time timezone-aware ISO timestamp>"}
 Replace every placeholder before sending. Set `observed_at` to an actual
 send-time timezone-aware ISO timestamp; do not copy an example time. Keep the
-exact keys and listed enum literals from the routing contract: no aliases,
-extra fields, or free-text enum values. `active_command` and `blocker` use
-`none` when absent.
+exact keys. Valid phases are `starting`, `working`, `verifying`, `blocked`,
+and `completed`. Valid verification states are `not-started`, `running`,
+`passed`, and `failed`. Use no aliases, extra fields, or free-text enum values.
+Use `none` for `active_command` and `blocker` when absent.
 For a terminal snapshot, set phase to `completed` (never `handoff` or `done`)
 and `verification_state` to `passed` or `failed`.
-Message destination/method: {main handle and supported proactive messaging path}.
-If capability is unavailable, preserve delegation and return final evidence.
-Heartbeat is observation only: awaiting-heartbeat is ordinary no-message;
-heartbeat-overdue means a Host wait timeout or missed interval. Neither grants
-failure/blocker classification, interruption, takeover, promotion, local
-fallback or completion authority. Main rejects invalid snapshots and retains
-only the latest valid observation in conversation.
+```
+
+## heartbeat-capability-unavailable
+
+Copy this block when proactive messaging is unavailable.
+
+```text
+Heartbeat capability: heartbeat-capability-unavailable
+Follow your assigned role and return final evidence.
 ```
 
 ## Role additions
@@ -106,9 +124,9 @@ Append the applicable role text, resolving its inputs:
   Produce bounded task output plus available workspace-local transcript evidence.
   You are a direct layer-2 evidence worker with `delegation_allowed = false`
   and `must_not_spawn = true`: do not spawn, delegate, merge, promote, publish,
-  mutate authoritative state, or author a final determination. Heartbeat
-  applies. Main reads every output and owns acceptance, repair, verification,
-  aggregation, and completion.
+  mutate authoritative state, or author a final determination. Main reads
+  every output and owns acceptance, repair, verification, aggregation, and
+  completion.
 - **Blinded judge:** read-only; compare only anonymous outputs against the
   private rubric supplied by main. Do not request or infer Parent/Candidate,
   workspace, model, or transcript identities. Return rubric-grounded findings,
@@ -117,11 +135,11 @@ Append the applicable role text, resolving its inputs:
   sibling dispatched only after all candidate outputs return, with
   `delegation_allowed = false` and `must_not_spawn = true`. Do not spawn,
   delegate, mutate, merge, promote, publish, repair, or claim completion.
-  Heartbeat applies; main retains every delivery authority.
+  Main retains every delivery authority.
 - **Promotion:** include original task and role, route, output, actual failure or
   uncertainty, missing evidence and verification state. Main may create exactly
   one inherited-main layer-2 promotion sibling after a real failed, uncertain,
   evidence-poor or boundary-crossing attempt. Retain all original ownership and
   role restrictions (a promoted reviewer is read-only). Do not cycle configured
   tiers, create a replacement or widen scope; further failure returns to main's
-  normal repair/stop path. Heartbeat delay alone never authorizes promotion.
+  normal repair/stop path.
