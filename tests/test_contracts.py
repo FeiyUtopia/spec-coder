@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from test_stage_loading import instruction_text, skill_text
+from test_stage_loading import instruction_text, required_links, section, skill_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,10 +24,8 @@ EXPECTED_SKILLS = {
 DESIGN_STAGES = ("grill-coder", "design-coder", "plan-coder", "tdd-coder", "delivery-coder")
 DESIGN_REFERENCE = "../../references/domain-design-contract.md"
 EXAMPLE_REFERENCE = "../../references/domain-design-examples.md"
-PLANNING_REFERENCES = (
-    "../../references/specification-template.md",
-    "../../references/ticket-template.md",
-)
+SPECIFICATION_TEMPLATE = "../../references/specification-template.md"
+TICKET_TEMPLATE = "../../references/ticket-template.md#copyable-v1-skeleton"
 APPROVAL_REFERENCE = "../../references/approval-review-contract.md"
 SETUP_REFERENCE = "../../references/setup-contract.md"
 SETUP_ASSET = "../../assets/agents-snippet.md"
@@ -222,13 +220,25 @@ class PluginContractTests(unittest.TestCase):
 
     def assert_planning_templates_resolve(self, root: Path) -> None:
         skill = root / "skills" / "plan-coder" / "SKILL.md"
-        links = re.findall(r"\]\(([^)]+)\)", read_text(skill))
-        for link in PLANNING_REFERENCES:
+        self.assertIn(SPECIFICATION_TEMPLATE, re.findall(r"\]\(([^)]+)\)", read_text(skill)))
+        self.assertIn(TICKET_TEMPLATE, required_links(skill, {"Ticket planning"}))
+        for link in (SPECIFICATION_TEMPLATE, TICKET_TEMPLATE):
             with self.subTest(template=link):
-                self.assertIn(link, links)
-                target = (skill.parent / link).resolve()
+                relative, _, anchor = link.partition("#")
+                target = (skill.parent / relative).resolve()
                 self.assertTrue(target.is_relative_to(root.resolve()))
                 self.assertTrue(target.is_file())
+                if anchor:
+                    template = target.read_text(encoding="utf-8")
+                    heading = section(template, anchor).splitlines()[0]
+                    _, _, body = template.partition(heading)
+                    intro, opening, body = body.partition("```markdown\n")
+                    self.assertTrue(opening)
+                    self.assertNotRegex(intro, r"(?m)^#{1,2} ")
+                    example, closing, _ = body.partition("\n```")
+                    self.assertTrue(closing)
+                    for item in ("## Wave W1", "| Mutation ownership |", "| Build cache |"):
+                        self.assertIn(item, example)
 
     def assert_approval_reference_resolves(self, root: Path) -> None:
         for skill_name in (

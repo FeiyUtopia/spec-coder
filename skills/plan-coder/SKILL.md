@@ -7,23 +7,25 @@ description: Prepare an approved or autonomously selected coding design for impl
 
 Compatibility entry. Validate input/authority; execute the required stage SOP.
 
-Use the [specification template](../../references/specification-template.md) and [ticket template](../../references/ticket-template.md).
+Use the [specification template](../../references/specification-template.md).
 
 ## Required Reading
 
 Every entry requires these owners, including standalone invocation and resume; reuse current sections.
 
 - [Stage Runtime Envelope](../../references/workflow-contract.md#stage-runtime-envelope), [Approval Gates](../../references/workflow-contract.md#approval-gates), [Failure Transitions](../../references/workflow-contract.md#failure-transitions), [Native implement-spec executor](../../references/workflow-contract.md#native-implement-spec-executor).
-- [Scale to the observed problem](../../references/domain-design-contract.md#scale-to-the-observed-problem), [Discover and evolve domain language](../../references/domain-design-contract.md#discover-and-evolve-domain-language), [Bounded contexts and their models](../../references/domain-design-contract.md#bounded-contexts-and-their-models), [Design content and specification mapping](../../references/domain-design-contract.md#design-content-and-specification-mapping), [Ticket decomposition](../../references/domain-design-contract.md#ticket-decomposition).
-- [Execution Waves](../../references/subagent-routing-contract.md#execution-waves), [Delegation Eligibility and Execution Mode](../../references/subagent-routing-contract.md#delegation-eligibility-and-execution-mode), [Explicit Parallel Requests](../../references/subagent-routing-contract.md#explicit-parallel-requests).
+- [Scale to the observed problem](../../references/domain-design-contract.md#scale-to-the-observed-problem), [Discover and evolve domain language](../../references/domain-design-contract.md#discover-and-evolve-domain-language), [Bounded contexts and their models](../../references/domain-design-contract.md#bounded-contexts-and-their-models), [Design content and specification mapping](../../references/domain-design-contract.md#design-content-and-specification-mapping).
 - [Authority and lifecycle](../../references/verification-contract.md#authority-and-lifecycle).
 - [Planning reuse interface](../../references/verification-contract.md#planning-reuse-interface).
 - [Command interface](../../references/artifact-format.md#command-interface), [Findings and compatibility](../../references/artifact-format.md#findings-and-compatibility).
-- [Active Markdown and markers](../../references/artifact-format.md#active-markdown-and-markers), [Specification grammar](../../references/artifact-format.md#specification-grammar), [Plan grammar](../../references/artifact-format.md#plan-grammar).
+- [Active Markdown and markers](../../references/artifact-format.md#active-markdown-and-markers), [Specification grammar](../../references/artifact-format.md#specification-grammar).
 
 - [Stage procedure](../../playbooks/stages/planning.md#procedure).
 
 ## Conditional Reading
+
+- **Ticket planning:** after Gate 2 approval or autonomous selection, load the [ticket template](../../references/ticket-template.md#copyable-v1-skeleton), [Plan grammar](../../references/artifact-format.md#plan-grammar), [Ticket decomposition](../../references/domain-design-contract.md#ticket-decomposition), [Delegation Eligibility and Execution Mode](../../references/subagent-routing-contract.md#delegation-eligibility-and-execution-mode), and [Execution Waves](../../references/subagent-routing-contract.md#execution-waves) before compiling or reviewing tickets and durable waves.
+- **Parallel planning:** when the user explicitly requests parallel work or concurrent mutation is being considered, load [Explicit Parallel Requests](../../references/subagent-routing-contract.md#explicit-parallel-requests) before the first decision on parallel feasibility, isolation, or serial fallback.
 
 - **Selected Task Playbook:** validate the approved [TaskPlaybookSelection](../../references/task-playbook-contract.md#taskplaybookselection). Consume its step without rerouting. Never reread Task SOP with a complete handoff. Missing orchestrated handoffs return to router; standalone/resume reconstruct a missing handoff from `conditional_references` step only using `python3 <plugin>/scripts/task-step.py --task <kind-slug> --stage <stage>`. Read only its output, never the Task file or routing matrix.
 - **Verification fallback:** for standalone entry, resume, malformed or uncertain observations/records, or a `rerun` result, load [CLI and explicit observations](../../references/verification-contract.md#cli-and-explicit-observations), [Capture and record schema](../../references/verification-contract.md#capture-and-record-schema), [Comparison and exit behavior](../../references/verification-contract.md#comparison-and-exit-behavior), and [Worked invocation](../../references/verification-contract.md#worked-invocation), then establish the required verification freshly.
@@ -54,7 +56,10 @@ implementation.
 
 ## Process
 
-Execute the required SOP with validated input. Main may delegate under routing authority; children must not spawn.
+Execute the required SOP with validated input. On standalone entry or resume,
+establish fresh verification and determine the current phase from the durable
+artifacts and Gate 2 decision. Load only the applicable phase owners, reusing
+current sections. Main may delegate under routing authority; children must not spawn.
 
 ## Stop Conditions
 

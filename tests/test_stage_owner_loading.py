@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from test_stage_loading import required_links, skill_text
+from test_stage_loading import required_links, section, skill_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,11 +51,11 @@ class StageOwnerLoadingTests(unittest.TestCase):
                     any("implement-spec-execution-contract.md" in link for link in stage_links)
                 )
 
-        for stage in ("plan-coder", "tdd-coder"):
+        for stage, triggers in (("plan-coder", {"Ticket planning"}), ("tdd-coder", set())):
             with self.subTest(stage=stage, owner="execution-waves"):
                 self.assertIn(
                     "../../references/subagent-routing-contract.md#execution-waves",
-                    links(stage),
+                    required_links(ROOT / "skills" / stage / "SKILL.md", triggers),
                 )
         for stage in ("tdd-coder",):
             with self.subTest(stage=stage, owner="result-integration"):
@@ -63,6 +63,62 @@ class StageOwnerLoadingTests(unittest.TestCase):
                     "../../references/subagent-routing-contract.md#result-integration",
                     links(stage),
                 )
+
+    def test_plan_loads_ticket_and_parallel_rules_at_their_use_sites(self):
+        planner = ROOT / "skills/plan-coder/SKILL.md"
+        before_spec_approval = set(required_links(planner))
+        after_spec_approval = set(required_links(planner, {"Ticket planning"}))
+        parallel = set(required_links(planner, {"Ticket planning", "Parallel planning"}))
+        early_parallel = set(required_links(planner, {"Parallel planning"}))
+        approved_resume = set(required_links(planner, {"Ticket planning", "Verification fallback"}))
+
+        for suffix in (
+            "references/ticket-template.md#copyable-v1-skeleton",
+            "references/artifact-format.md#plan-grammar",
+            "references/domain-design-contract.md#ticket-decomposition",
+            "references/subagent-routing-contract.md#execution-waves",
+            "references/subagent-routing-contract.md#delegation-eligibility-and-execution-mode",
+        ):
+            owner = "../../" + suffix
+            self.assertNotIn(owner, before_spec_approval)
+            self.assertIn(owner, after_spec_approval)
+            self.assertNotIn(owner, early_parallel)
+            self.assertIn(owner, approved_resume)
+
+        self.assertIn("../../references/artifact-format.md#specification-grammar",
+                      before_spec_approval)
+        parallel_owner = "../../references/subagent-routing-contract.md#explicit-parallel-requests"
+        self.assertNotIn(parallel_owner, before_spec_approval)
+        self.assertNotIn(parallel_owner, after_spec_approval)
+        self.assertIn(parallel_owner, parallel)
+        self.assertIn(parallel_owner, early_parallel)
+        self.assertNotIn(parallel_owner, approved_resume)
+        self.assertIn("../../references/verification-contract.md#capture-and-record-schema",
+                      approved_resume)
+
+    def test_resumed_planning_uses_the_recorded_specification_decision(self):
+        planner = ROOT / "skills/plan-coder/SKILL.md"
+        instructions = skill_text(planner).lower()
+        resume = section(instructions, "entry-and-resume")
+        self.assertIn("standalone entry or resume", resume)
+        self.assertIn("verification fallback", resume)
+        self.assertIn("recorded gate 2 decision", resume)
+        self.assertIn("specification review while", resume)
+        self.assertIn("resume ticket planning with an", resume)
+        self.assertIn("before the first decision", resume)
+        self.assertIn("before any target-project write", resume)
+
+        procedure = section(instructions, "tickets-durable-waves-and-gate-3")
+        self.assertLess(procedure.index("apply ticket planning"),
+                        procedure.index("create vertical tickets"))
+        self.assertIn("including on resume", procedure)
+
+    def test_gate_three_retains_cache_binding_and_runnable_affected_checks(self):
+        planner = ROOT / "skills/plan-coder/SKILL.md"
+        tickets = section(skill_text(planner), "tickets-durable-waves-and-gate-3")
+        self.assertIn("canonical ignored build cache for each mutating ticket's branch", tickets)
+        self.assertIn("existing post-change owner or test path", tickets)
+        self.assertIn("preservation evidence", tickets)
 
     def test_trigger_specific_dispatch_owners_remain_conditional(self):
         for stage in ("grill-coder", "design-coder", "show-me"):

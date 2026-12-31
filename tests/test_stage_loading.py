@@ -13,7 +13,8 @@ TRIGGERS = {"Human review", "Delegation", "Model examples", "Isolation",
             "Parallel worker allocation", "Domain behavior", "Persistence",
             "Interactions", "Architecture", "Shared mutable state", "Verification fallback",
             "Workspace preparation", "Selected Task Playbook", "Gate transition",
-            "Workspace selection", "Dispatch assembly", "Executor handoff and recovery"}
+            "Workspace selection", "Dispatch assembly", "Executor handoff and recovery",
+            "Ticket planning", "Parallel planning"}
 TRIGGERS |= {"Change sizing", "Domain language", "Behavior preservation",
              "Context pressure", "Completion", "Recurring instruction failure",
              "Repeated repair failure", "Reader load", "Measurement"}
@@ -258,29 +259,67 @@ class StageLoadingTests(unittest.TestCase):
                 required_links(stage, {"Workspace preparation"}),
             )
 
+    def test_heartbeat_instructions_match_dispatch_capability(self):
+        template = (ROOT / "references/worker-brief-template.md").read_text()
+        common = section(template, "common-brief")
+        self.assertNotIn("Heartbeat emitter:", common)
+        self.assertNotIn("heartbeat-overdue", common)
+        ready = section(template, "heartbeat-ready")
+        unavailable = section(template, "heartbeat-capability-unavailable")
+        for instruction in ("Heartbeat emitter:", "ProgressSnapshot", "45-60 seconds",
+                            "heartbeat-emitter-unavailable", "Message destination/method"):
+            self.assertIn(instruction, ready)
+            self.assertNotIn(instruction, unavailable)
+        self.assertIn("return final evidence", unavailable)
+
     def test_fresh_context_common_brief_and_role_constraints(self):
         template = (ROOT / "references/worker-brief-template.md").read_text()
         common = section(template, "common-brief")
-        roles = section(template, "role-additions")
-        for role in ("Implementation", "Reviewer", "Promotion"):
-            match = re.search(r"(?ms)^- \*\*" + role + r":\*\*.*?(?=^- \*\*|\Z)", roles)
-            self.assertIsNotNone(match)
-            # No prior conversation or external reference is used to inspect this brief.
-            brief = common + match[0]
-            for constraint in ("delegation_allowed = false", "must_not_spawn = true",
-                               "directly or indirectly", "must not stage or commit",
-                               "Mutation ownership:", "Exclusions:", "Verification seam:",
-                               "ProgressSnapshot", "45-60 seconds", "observed_at",
-                               "before or at dispatch", "complete task-owned diff",
-                               "provisional evidence", "completion authority"):
-                self.assertIn(constraint, brief)
-            if role == "Reviewer":
-                self.assertIn("read-only; no edits", brief)
-                self.assertIn("axis = {standards |", brief)
-            if role == "Promotion":
-                self.assertIn("exactly", brief)
-                self.assertIn("promoted reviewer is read-only", brief)
-                self.assertIn("Heartbeat delay alone never authorizes promotion", brief)
+        assembly = " ".join(section(template, "assembly").split())
+        self.assertIn("before or at dispatch", assembly)
+        self.assertIn("exactly one capability section", assembly)
+        self.assertIn("both the original implementation/reviewer role", assembly)
+        roles = {
+            match[1]: match[0]
+            for match in re.finditer(r"(?ms)^- \*\*(.+?):\*\*.*?(?=^- \*\*|\Z)",
+                                     section(template, "role-additions"))
+        }
+        for capability in ("heartbeat-ready", "heartbeat-capability-unavailable"):
+            capability_text = section(template, capability)
+            for role in ("Implementation", "Reviewer"):
+                for promoted in (False, True):
+                    with self.subTest(capability=capability, role=role, promoted=promoted):
+                        # Inspect only the sections supplied in a fresh child context.
+                        brief = common + capability_text + roles[role]
+                        if promoted:
+                            brief += roles["Promotion"]
+                        for constraint in (
+                            "delegation_allowed = false", "must_not_spawn = true",
+                            "directly or indirectly", "must not stage or commit",
+                            "Mutation ownership:", "Exclusions:", "Verification seam:",
+                            "complete task-owned diff", "provisional evidence",
+                            "completion authority",
+                        ):
+                            self.assertIn(constraint, brief)
+                        self.assertIn(f"Heartbeat capability: {capability}", brief)
+                        self.assertNotIn("awaiting-heartbeat", brief)
+                        self.assertNotIn("heartbeat-overdue", brief)
+                        if capability == "heartbeat-ready":
+                            self.assertIn("ProgressSnapshot", brief)
+                            self.assertIn("45-60 seconds", brief)
+                            self.assertIn("observed_at", brief)
+                        else:
+                            self.assertIn("return final evidence", brief)
+                            self.assertNotIn("Heartbeat emitter:", brief)
+                            self.assertNotIn("ProgressSnapshot", brief)
+                        if role == "Reviewer":
+                            self.assertIn("read-only; no edits", brief)
+                            self.assertIn("axis = {standards |", brief)
+                        else:
+                            self.assertIn("implement only the selected ticket", brief)
+                        if promoted:
+                            self.assertIn("exactly", brief)
+                            self.assertIn("promoted reviewer is read-only", brief)
 
     def test_resolved_required_owner_budgets(self):
         budgets = {

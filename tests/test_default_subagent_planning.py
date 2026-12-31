@@ -13,7 +13,6 @@ def read(relative: str) -> str:
 class DefaultSubagentPlanningContractTests(unittest.TestCase):
     def test_runtime_mirror_tracks_one_active_wave_not_one_active_ticket(self) -> None:
         workflow = read("references/workflow-contract.md").lower()
-        planner = read("skills/plan-coder/SKILL.md").lower()
         ticket_template = read("references/ticket-template.md").lower()
         routing = read("references/subagent-routing-contract.md").lower()
 
@@ -62,7 +61,8 @@ class DefaultSubagentPlanningContractTests(unittest.TestCase):
         self.assertIn("read-only work requires `none`", template)
 
     def test_planner_checks_wave_coverage_and_safe_parallel_ownership(self) -> None:
-        planner = read("skills/plan-coder/SKILL.md").lower()
+        path = ROOT / "skills/plan-coder/SKILL.md"
+        planner = instruction_text(path, {"Ticket planning", "Parallel planning"}).lower()
 
         for phrase in (
             "delegation eligibility",
@@ -76,7 +76,8 @@ class DefaultSubagentPlanningContractTests(unittest.TestCase):
 
     def test_to_ticket_persists_explicit_wave_membership_before_gate_three(self) -> None:
         workflow = read("references/workflow-contract.md").lower()
-        planner = read("skills/plan-coder/SKILL.md").lower()
+        path = ROOT / "skills/plan-coder/SKILL.md"
+        planner = instruction_text(path, {"Ticket planning"}).lower()
         ticket_template = read("references/ticket-template.md").lower()
         routing = read("references/subagent-routing-contract.md").lower()
 

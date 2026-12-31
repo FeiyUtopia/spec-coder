@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from test_stage_loading import instruction_text
+from test_stage_loading import instruction_text, section
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -227,7 +227,9 @@ class DefaultSubagentExecutionContractTests(unittest.TestCase):
         for link in ("./subagent-routing-contract.md#worker-progress-heartbeat",
                      "./worker-brief-template.md#common-brief"):
             self.assertIn(link, ticket_template)
-        for document in (workflow, read("references/worker-brief-template.md")):
+        routing = section(read("references/subagent-routing-contract.md"),
+                          "worker-progress-heartbeat")
+        for document in (workflow, routing):
             for phrase in (
                 "worker progress heartbeat",
                 "progresssnapshot",
@@ -236,6 +238,24 @@ class DefaultSubagentExecutionContractTests(unittest.TestCase):
             ):
                 with self.subTest(document=document[:30], phrase=phrase):
                     self.assertIn(phrase, document)
+
+        template = read("references/worker-brief-template.md")
+        ready = " ".join(section(template, "heartbeat-ready").split())
+        for phrase in (
+            "heartbeat emitter:", "message destination/method:", "argument vector",
+            "stdout unchanged", "45-60 seconds", "phase change",
+            "before and after a long command", "heartbeat-emitter-unavailable",
+            "only then use the canonical manual envelope",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, ready)
+
+        for phrase in ("heartbeat-overdue", "awaiting-heartbeat", "latest valid snapshot",
+                       "invalid snapshots are rejected"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, " ".join(routing.split()))
+                self.assertNotIn(phrase, " ".join(template.split()))
+
 
 
 if __name__ == "__main__":
